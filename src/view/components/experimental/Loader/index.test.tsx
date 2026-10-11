@@ -10,8 +10,8 @@ const compact = (value: string) => value.replaceAll(" ", "");
 
 const styles = stylex.create({
 	sizeOverride: {
-		height: "2rem",
-		width: "2rem"
+		height: "32px",
+		width: "32px"
 	}
 });
 
@@ -92,7 +92,8 @@ describe("Loader component", () => {
 		const $loader = screen.getByTestId("loader");
 		const computed = window.getComputedStyle($loader);
 
-		expect(computed.width).toBe("2rem");
+		expect(computed.width).toBe("32px");
+		expect(computed.height).toBe("32px");
 	});
 
 	test("animates to center, converges all dots, fades out, pauses, then restarts", async () => {
