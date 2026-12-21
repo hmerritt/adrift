@@ -71,7 +71,9 @@ export const GridDnd = ({
 	},
 	...gridProps
 }: GridDndrops) => {
-	const [activeId, setActiveId] = useState<null | UniqueIdentifier>(-1);
+	const [activeId, setActiveId] = useState<UniqueIdentifier | null>(null);
+	const activeItem =
+		activeId === null ? undefined : data.find((item) => item.id === activeId);
 
 	const sensors = useSensors(
 		useSensor(MouseSensor, mouseSensorOptions),
@@ -131,11 +133,8 @@ export const GridDnd = ({
 			</SortableContext>
 
 			<DragOverlay adjustScale={false}>
-				{activeId ? (
-					<RenderWith
-						{...getProps(data?.[data?.findIndex((x) => x.id === activeId)])}
-						renderIndex={-1}
-					/>
+				{activeItem ? (
+					<RenderWith {...getProps(activeItem)} renderIndex={-1} />
 				) : null}
 			</DragOverlay>
 		</DndContext>

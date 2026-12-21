@@ -1,2 +1,7 @@
-/* Keep a CSS asset for StyleX to inject into. Vite drops comment-only stylesheets. */
-@layer priority1;
+/* Vite needs a non-empty stylesheet to link the generated StyleX rules. */
+/* MiSans by Xiaomi https://hyperos.mi.com/font/en/ */
+@font-face {
+	font-family: "MiSans";
+	src: url(/fonts/MiSans.woff2) format("woff2");
+	font-display: swap;
+}

@@ -58,12 +58,11 @@ export const Noise = ({
 	reactToWindowResize = true
 }: NoiseProps) => {
 	const $canvas = useRef<HTMLCanvasElement>(null);
-	const loopIsRunning = useRef(true);
 
 	useEffect(() => {
 		const canvas = $canvas.current;
-		const ctx = canvas?.getContext?.("2d");
-		if (!ctx || !canvas?.getContext) return;
+		const ctx = canvas?.getContext("2d");
+		if (!canvas || !ctx) return;
 
 		const runCanResize = () => canvasResize(canvas, size);
 
@@ -73,25 +72,22 @@ export const Noise = ({
 			window.addEventListener("resize", runCanResize);
 		}
 
-		loopIsRunning.current = true;
 		const fpsInterval = 1000 / framerate;
 		let then = Date.now();
 
-		function loop() {
-			if (!canvas || !ctx || !loopIsRunning.current) return;
-			requestAnimationFrame(loop);
-
+		const loop = () => {
 			const now = Date.now();
 			const elapsed = now - then;
 			if (elapsed > fpsInterval) {
 				then = now - (elapsed % fpsInterval);
 				canvasNoise(ctx, size, alpha);
 			}
-		}
-		loop();
+			frameId = requestAnimationFrame(loop);
+		};
+		let frameId = requestAnimationFrame(loop);
 
 		return () => {
-			loopIsRunning.current = false;
+			cancelAnimationFrame(frameId);
 			window.removeEventListener("resize", runCanResize);
 		};
 	}, [alpha, framerate, reactToWindowResize, size]);

@@ -14,5 +14,6 @@ test("has title", async ({ page }) => {
 
 test("applies StyleX styles on the home page", async ({ page }) => {
 	const heading = page.getByRole("heading", { name: /^adrift$/i, level: 1 });
+	await expect(heading).toHaveCSS("font-size", "100px");
 	await expect(heading).toHaveCSS("color", "rgb(255, 255, 255)");
 });

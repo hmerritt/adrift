@@ -15,7 +15,10 @@ export type ImageProps = React.JSX.IntrinsicElements["img"] &
 		loadingSrc?: string;
 	};
 
-export const Image = ({
+// Each source starts with its own loading state, even after a previous error.
+export const Image = (props: ImageProps) => <ImageSource key={props.src} {...props} />;
+
+const ImageSource = ({
 	sx,
 	aspectRatioMaintain,
 	fallbackSrc,
@@ -38,10 +41,9 @@ export const Image = ({
 
 	const usesFallback = !!fallbackSrc || !!loadingSrc;
 
-	const [{ isLoading, hasError }, setState] = useState({
-		isLoading: true,
-		hasError: false
-	});
+	const [status, setStatus] = useState<"loading" | "loaded" | "error">("loading");
+	const isLoading = status === "loading";
+	const hasError = status === "error";
 
 	return (
 		<>
@@ -51,27 +53,23 @@ export const Image = ({
 					aspectRatioMaintain && styles.arm,
 					hideWhileLoading && isLoading && styles.hidden, // Hide while loading
 					!usesFallback && hasError && styles.hidden, // Hide when errored, and no fallback set
-					usesFallback && (isLoading || hasError) && styles.none, // Hide when fallback is active
+					usesFallback && status !== "loaded" && styles.none, // Hide when fallback is active
 					sx
 				)}
 				draggable={false} // <- All websites should do this my my
 				width={width}
 				height={height}
 				alt=""
-				{...((onLoad || usesFallback || hideWhileLoading) && {
+				{...((onLoad || onError || usesFallback || hideWhileLoading) && {
 					onLoad: (e) => {
-						if (onLoad) onLoad(e);
-						setState((prev) => ({ ...prev, isLoading: false }));
+						onLoad?.(e);
+						setStatus("loaded");
 					}
 				})}
 				{...((onError || usesFallback) && {
 					onError: (e) => {
-						if (onError) onError(e);
-						setState((prev) => ({
-							...prev,
-							isLoading: false,
-							hasError: true
-						}));
+						onError?.(e);
+						setStatus("error");
 					}
 				})}
 				{...props}
@@ -82,7 +80,7 @@ export const Image = ({
 					src={isLoading && loadingSrc ? loadingSrc : fallbackSrc}
 					{...stylex.props(
 						aspectRatioMaintain && styles.arm,
-						!isLoading && !hasError && styles.none,
+						status === "loaded" && styles.none,
 						sx
 					)}
 					draggable={false}
