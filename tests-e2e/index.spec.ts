@@ -11,3 +11,8 @@ test("has title", async ({ page }) => {
 		page.getByText(/Template react app with batteries included/i)
 	).toBeVisible();
 });
+
+test("applies StyleX styles on the home page", async ({ page }) => {
+	const heading = page.getByRole("heading", { name: /^adrift$/i, level: 1 });
+	await expect(heading).toHaveCSS("color", "rgb(255, 255, 255)");
+});

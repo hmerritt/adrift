@@ -1,1 +1,2 @@
-/* StyleX styles will be injected here. */
+/* Keep a CSS asset for StyleX to inject into. Vite drops comment-only stylesheets. */
+@layer priority1;
