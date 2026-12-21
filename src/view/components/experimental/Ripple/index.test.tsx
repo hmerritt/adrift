@@ -132,8 +132,7 @@ describe("Ripple component", () => {
 		);
 		const root = getByTestId("ripple");
 
-		expect(root).toHaveStyle("background-color: var(--x-backgroundColor)");
-		expect(root.getAttribute("style")).toContain("#ededed");
+		expect(root).toHaveStyle({ backgroundColor: "rgb(237, 237, 237)" });
 	});
 
 	test("does not create ripples when disabled", async () => {

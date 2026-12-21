@@ -75,6 +75,12 @@ export const getStyle = (el: Element | null): CSSStyleDeclaration => {
 	return window.getComputedStyle(el);
 };
 
+/** Convert rem lengths to the pixel values returned by getComputedStyle. */
+export const remToPx = (rem: number): string => {
+	const rootSize = parseFloat(getComputedStyle(document.documentElement).fontSize);
+	return `${rem * rootSize}px`;
+};
+
 /**
  * Standardize style string.
  */

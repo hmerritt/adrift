@@ -99,19 +99,12 @@ describe("Halo component", () => {
 		);
 
 		const $el = screen.getByTestId("halo-sides");
-		const computed = getComputedStyle($el);
-		expect($el).toHaveStyle("padding-top: var(--x-paddingTop)");
-		expect($el).toHaveStyle("padding-right: var(--x-paddingRight)");
-		expect($el).toHaveStyle("padding-bottom: var(--x-paddingBottom)");
-		expect($el).toHaveStyle("padding-left: var(--x-paddingLeft)");
-		expect(compact(computed.getPropertyValue("--x-paddingTop"))).toBe(expected.top);
-		expect(compact(computed.getPropertyValue("--x-paddingRight"))).toBe(
-			expected.right
-		);
-		expect(compact(computed.getPropertyValue("--x-paddingBottom"))).toBe(
-			expected.bottom
-		);
-		expect(compact(computed.getPropertyValue("--x-paddingLeft"))).toBe(expected.left);
+		expect($el).toHaveStyle({
+			paddingTop: expected.top,
+			paddingRight: expected.right,
+			paddingBottom: expected.bottom,
+			paddingLeft: expected.left
+		});
 	});
 
 	test("supports Halo props, inherited div props, and event handlers", async () => {
@@ -161,13 +154,10 @@ describe("Halo component", () => {
 		const $halo = screen.getByTestId("halo-border-radius");
 		const $childOne = screen.getByTestId("halo-child-one");
 		const $childTwo = screen.getByTestId("halo-child-two");
-		const computed = getComputedStyle($halo);
 
-		expect($halo.style.cssText).toContain("14px");
-		expect($halo).toHaveStyle("overflow: var(--x-overflow)");
-		expect(compact(computed.getPropertyValue("--x-overflow"))).toBe("hidden");
-		expect($childOne.style.cssText).toContain("14px");
-		expect($childTwo.style.cssText).toContain("14px");
+		expect($halo).toHaveStyle({ borderRadius: "14px", overflow: "hidden" });
+		expect($childOne).toHaveStyle({ borderRadius: "14px" });
+		expect($childTwo).toHaveStyle({ borderRadius: "14px" });
 	});
 
 	test("allows sx borderRadius to override Halo borderRadius on wrapper only", async () => {
@@ -187,8 +177,7 @@ describe("Halo component", () => {
 		const $child = screen.getByTestId("halo-sx-radius-child");
 
 		expect(getComputedStyle($halo).borderRadius).toBe("22px");
-		expect($child.style.cssText).toContain("14px");
-		expect($child.style.cssText).not.toContain("22px");
+		expect($child).toHaveStyle({ borderRadius: "14px" });
 	});
 });
 

@@ -1,4 +1,4 @@
-import { bench } from "vitest";
+import { test } from "vitest";
 
 import { mutate } from "./mutate";
 
@@ -40,49 +40,49 @@ const nestedState = {
 
 // --- Benchmark Cases ---
 
-bench("[small] simple", () => {
-	mutate(smallState, (draft) => {
-		draft.int += 101;
-		draft.str = "hello";
-		draft.arr.push(4);
-		draft.arr.push(5);
-		draft.arr.push(6);
-		draft.obj.b = 1;
-		draft.obj.c = 2;
-	});
-});
-
-bench("[small] minimal", () => {
-	mutate(smallState, (draft) => {
-		draft.int++;
-	});
-});
-
-bench("[medium] simple", () => {
-	mutate(mediumState, (draft) => {
-		draft.prop0 = 999;
-		draft.prop10 = 999;
-		draft.obj5.value = 999; // Modify nested obj ref
-		draft.arr8.push(999); // Modify nested array ref
-	});
-});
-
-bench("[large] simple", () => {
-	mutate(largeState, (draft) => {
-		draft.prop0 = 999;
-		draft.prop250 = 999;
-		draft.prop499 = 999;
-	});
-});
-
-bench("[nested] deep", () => {
-	// Test modifying deeply nested properties
-	// Note: This mutates the *original* nested objects/arrays due to shallow copy
-	mutate(nestedState, (draft) => {
-		draft.counter++;
-		draft.level1.value++;
-		draft.level1.level2.value++;
-		draft.level1.level2.items.push(40);
-		draft.level1.level2.level3.active = true;
-	});
+test("mutate", async ({ bench }) => {
+	await bench.compare(
+		bench("[small] simple", () => {
+			mutate(smallState, (draft) => {
+				draft.int += 101;
+				draft.str = "hello";
+				draft.arr.push(4);
+				draft.arr.push(5);
+				draft.arr.push(6);
+				draft.obj.b = 1;
+				draft.obj.c = 2;
+			});
+		}),
+		bench("[small] minimal", () => {
+			mutate(smallState, (draft) => {
+				draft.int++;
+			});
+		}),
+		bench("[medium] simple", () => {
+			mutate(mediumState, (draft) => {
+				draft.prop0 = 999;
+				draft.prop10 = 999;
+				draft.obj5.value = 999; // Modify nested obj ref
+				draft.arr8.push(999); // Modify nested array ref
+			});
+		}),
+		bench("[large] simple", () => {
+			mutate(largeState, (draft) => {
+				draft.prop0 = 999;
+				draft.prop250 = 999;
+				draft.prop499 = 999;
+			});
+		}),
+		bench("[nested] deep", () => {
+			// Test modifying deeply nested properties
+			// Note: This mutates the *original* nested objects/arrays due to shallow copy
+			mutate(nestedState, (draft) => {
+				draft.counter++;
+				draft.level1.value++;
+				draft.level1.level2.value++;
+				draft.level1.level2.items.push(40);
+				draft.level1.level2.level3.active = true;
+			});
+		})
+	);
 });

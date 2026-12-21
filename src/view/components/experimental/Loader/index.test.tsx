@@ -3,10 +3,9 @@ import { act, fireEvent, screen } from "@testing-library/react";
 import { describe, expect, test, vi } from "vitest";
 
 import { renderBasic } from "tests/render";
+import { remToPx } from "tests/utils";
 
 import { Loader } from "./index";
-
-const compact = (value: string) => value.replaceAll(" ", "");
 
 const styles = stylex.create({
 	sizeOverride: {
@@ -20,13 +19,12 @@ describe("Loader component", () => {
 		await renderBasic(<Loader type="dotgrid" data-testid="loader" />);
 
 		const $loader = screen.getByTestId("loader");
-		const computed = window.getComputedStyle($loader);
 
 		expect($loader).toHaveAttribute("data-loader-type", "dotgrid");
 		expect($loader.querySelectorAll('[data-loader-dot="slot"]')).toHaveLength(9);
 		expect($loader.querySelectorAll('[data-loader-dot="trail"]')).toHaveLength(3);
-		expect($loader).toHaveStyle("width: var(--x-width)");
-		expect(compact(computed.getPropertyValue("--x-width"))).toBe("1.25rem");
+		const size = remToPx(1.25);
+		expect($loader).toHaveStyle({ width: size, height: size });
 		expect($loader).toHaveAttribute("data-loader-duration-ms", "900");
 		expect($loader).toHaveAttribute("data-loader-color", "currentColor");
 	});
@@ -43,10 +41,8 @@ describe("Loader component", () => {
 		);
 
 		const $loader = screen.getByTestId("loader");
-		const computed = window.getComputedStyle($loader);
 
-		expect($loader).toHaveStyle("width: var(--x-width)");
-		expect(compact(computed.getPropertyValue("--x-width"))).toBe("24px");
+		expect($loader).toHaveStyle({ width: "24px", height: "24px" });
 		expect($loader).toHaveAttribute("data-loader-duration-ms", "450");
 		expect($loader).toHaveAttribute("data-loader-color", "tomato");
 	});
@@ -86,7 +82,12 @@ describe("Loader component", () => {
 
 	test("allows sx to override generated css vars", async () => {
 		await renderBasic(
-			<Loader type="dotgrid" size={20} sx={styles.sizeOverride} data-testid="loader" />
+			<Loader
+				type="dotgrid"
+				size={20}
+				sx={styles.sizeOverride}
+				data-testid="loader"
+			/>
 		);
 
 		const $loader = screen.getByTestId("loader");

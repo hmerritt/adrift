@@ -5,6 +5,7 @@ import { describe, expect, test, vi } from "vitest";
 
 import { testBasicComponent } from "tests/macros";
 import { renderBasic as render } from "tests/render";
+import { remToPx } from "tests/utils";
 
 import { FlexProps } from "view/components";
 
@@ -43,57 +44,6 @@ vi.mock("view/components", async (importOriginal) => {
 	};
 });
 
-const stackStyles = {
-	stack0: {
-		gap: "0"
-	},
-	stack1: {
-		gap: ".2rem"
-	},
-	stack2: {
-		gap: ".5rem"
-	},
-	stack3: {
-		gap: "1rem"
-	},
-	stack4: {
-		gap: "1.5rem"
-	},
-	stack5: {
-		gap: "2rem"
-	},
-	stack6: {
-		gap: "2.5rem"
-	},
-	stack7: {
-		gap: "3rem"
-	},
-	stack8: {
-		gap: "3.5rem"
-	},
-	stack9: {
-		gap: "4rem"
-	},
-	stack10: {
-		gap: "4.5rem"
-	},
-	stack11: {
-		gap: "5rem"
-	},
-	stack12: {
-		gap: "5.5rem"
-	},
-	stack13: {
-		gap: "6rem"
-	},
-	stack14: {
-		gap: "6.5rem"
-	},
-	stack15: {
-		gap: "7rem"
-	}
-};
-
 const customStyles = stylex.create({
 	override: {
 		backgroundColor: "blue",
@@ -113,7 +63,7 @@ describe("Stack component", () => {
 		shouldHaveStyles: {
 			display: "flex",
 			flexDirection: "column",
-			gap: stackStyles.stack1.gap
+			gap: remToPx(0.2)
 		}
 	});
 
@@ -125,18 +75,29 @@ describe("Stack component", () => {
 	});
 
 	test.each([
-		{ spacing: 1, expectedGap: stackStyles.stack1.gap },
-		{ spacing: 3, expectedGap: stackStyles.stack3.gap },
-		{ spacing: 5, expectedGap: stackStyles.stack5.gap },
-		{ spacing: 10, expectedGap: stackStyles.stack10.gap },
-		{ spacing: 15, expectedGap: stackStyles.stack15.gap }
+		{ spacing: 0, expectedRem: 0 },
+		{ spacing: 1, expectedRem: 0.2 },
+		{ spacing: 2, expectedRem: 0.5 },
+		{ spacing: 3, expectedRem: 1 },
+		{ spacing: 4, expectedRem: 1.5 },
+		{ spacing: 5, expectedRem: 2 },
+		{ spacing: 6, expectedRem: 2.5 },
+		{ spacing: 7, expectedRem: 3 },
+		{ spacing: 8, expectedRem: 3.5 },
+		{ spacing: 9, expectedRem: 4 },
+		{ spacing: 10, expectedRem: 4.5 },
+		{ spacing: 11, expectedRem: 5 },
+		{ spacing: 12, expectedRem: 5.5 },
+		{ spacing: 13, expectedRem: 6 },
+		{ spacing: 14, expectedRem: 6.5 },
+		{ spacing: 15, expectedRem: 7 }
 	] as const)(
 		"applies correct gap for spacing $spacing",
-		async ({ spacing, expectedGap }) => {
+		async ({ spacing, expectedRem }) => {
 			await render(<Stack spacing={spacing}>Child</Stack>);
 			const $el = screen.getByTestId("mock-flex");
 
-			expect($el).toHaveStyle(`gap: ${expectedGap}`);
+			expect($el).toHaveStyle({ gap: remToPx(expectedRem) });
 		}
 	);
 
@@ -151,7 +112,7 @@ describe("Stack component", () => {
 		// Check default styles are still applied
 		expect($el).toHaveStyle("display: flex");
 		expect($el).toHaveStyle("flex-direction: column");
-		expect($el).toHaveStyle(`gap: ${stackStyles.stack2.gap}`); // Default spacing
+		expect($el).toHaveStyle({ gap: remToPx(0.5) });
 
 		// Check custom styles are applied
 		expect($el).toHaveStyle("background-color: rgb(0, 0, 255)");
@@ -169,7 +130,7 @@ describe("Stack component", () => {
 		// Check specified prop styles are applied
 		expect($el).toHaveStyle("display: flex");
 		expect($el).toHaveStyle("flex-direction: row");
-		expect($el).toHaveStyle(`gap: ${stackStyles.stack5.gap}`);
+		expect($el).toHaveStyle({ gap: remToPx(2) });
 
 		// Check custom styles are applied and potentially override (though none conflict here)
 		expect($el).toHaveStyle("background-color: rgb(0, 0, 255)");
